@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.openapi.docs import get_swagger_ui_html
 
 from app.agents import CoordinatorAgent, SuspiciousTransactionExplanatoryAgent, SuspiciousTransactionFinder
 from app.database import get_transaction, save_fraud_analysis, seed_db
@@ -11,13 +11,24 @@ from app.observability import langsmith_status, trace_span
 app = FastAPI(
     title="Transaction Fraud Detection & Anomaly Explanation Service",
     version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
 )
-#app.include_router(mcp_router)
+app.include_router(mcp_router)
 
 seed_db()
 finder = SuspiciousTransactionFinder()
 explanatory = SuspiciousTransactionExplanatoryAgent(MCPClient(local_tool=mcp_tool))
 coordinator = CoordinatorAgent(finder, explanatory)
+
+
+@app.get("/", include_in_schema=False)
+def root():
+    return get_swagger_ui_html(
+        openapi_url="/openapi.json",
+        title="Transaction Fraud Detection & Anomaly Explanation Service",
+    )
+
 
 @app.get("/health")
 def health():

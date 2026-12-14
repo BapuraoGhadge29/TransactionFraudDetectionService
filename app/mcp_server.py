@@ -30,7 +30,7 @@ class MCPTool:
 mcp_tool = MCPTool()
 
 
-@router.get("/tools")
+@router.get("/tools", include_in_schema=False)
 def list_tools():
     return {
         "tools": [{
@@ -41,6 +41,6 @@ def list_tools():
     }
 
 
-@router.post("/tools/explain_rule")
+@router.post("/tools/explain_rule", include_in_schema=False)
 def explain_rule(request: MCPExplainRequest):
     return {"rule_id": request.rule_id, "explanation": mcp_tool.explain_rule(request.model_dump())}
