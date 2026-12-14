@@ -37,7 +37,11 @@ def health():
 
 @app.post("/transaction/fraud", response_model=FraudResponse)
 def detect_fraud(transaction: TransactionRequest):
-    with trace_span("coordinator.detect", acc_no=transaction.acc_no):
+    with trace_span(
+        "coordinator.detect",
+        amount=transaction.amount,
+        transaction_type=transaction.type,
+    ):
         try:
             return coordinator.route("/transaction/fraud", transaction.model_dump())
         except ValueError as exc:
@@ -83,3 +87,4 @@ def explain_fraud(request: ExplanationRequest):
             "violated_rules": violated_rules,
         }
         return coordinator.route("/transaction/fraud/explain", payload)
+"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"
