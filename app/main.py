@@ -87,4 +87,3 @@ def explain_fraud(request: ExplanationRequest):
             "violated_rules": violated_rules,
         }
         return coordinator.route("/transaction/fraud/explain", payload)
-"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"
