@@ -1,0 +1,4 @@
+- Use Python 3.12, FastAPI, Pydantic, SQLite, and pytest.
+- Keep fraud thresholds configurable through environment variables.
+- Preserve account privacy in MCP payloads and explanatory output.
+- Run `pytest -q` after source changes.

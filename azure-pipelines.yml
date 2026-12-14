@@ -1,0 +1,63 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pr:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  imageRepository: transaction-fraud-service
+  dockerfilePath: $(Build.SourcesDirectory)/Dockerfile
+  imageTag: $(Build.BuildId)
+  highValueThreshold: "10000"
+  cashThreshold: "5000"
+
+stages:
+  - stage: Test
+    displayName: Test
+    jobs:
+      - job: Test
+        displayName: Python 3.12 tests
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "3.12"
+              addToPath: true
+
+          - script: |
+              python -m pip install --upgrade pip
+              python -m pip install -r requirements.txt
+            displayName: Install dependencies
+
+          - script: pytest -q
+            displayName: Run tests
+            env:
+              HIGH_VALUE_THRESHOLD: $(highValueThreshold)
+              CASH_THRESHOLD: $(cashThreshold)
+
+  - stage: BuildAndPublish
+    displayName: Build and publish image
+    dependsOn: Test
+    condition: succeeded()
+    jobs:
+      - job: BuildAndPublish
+        displayName: Build and push to Azure Container Registry
+        steps:
+          - task: Docker@2
+            displayName: Build and push
+            inputs:
+              command: buildAndPush
+              containerRegistry: $(dockerRegistryServiceConnection)
+              repository: $(imageRepository)
+              dockerfile: $(dockerfilePath)
+              tags: |
+                $(imageTag)
+                latest
